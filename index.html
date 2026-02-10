@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>🎮 CODE CRAFT</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #4facfe, #00f2fe);
+            margin: 0;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            color: white;
+        }
+        
+        .container,
+        .login-container {
+            max-width: 900px;
+            margin: auto;
+        }
+        
+        .card {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        input,
+        textarea {
+            width: 90%;
+            padding: 10px;
+            margin-top: 10px;
+        }
+        
+        textarea {
+            height: 120px;
+            font-family: monospace;
+        }
+        
+        button {
+            padding: 10px 20px;
+            margin: 8px;
+            background: #4facfe;
+            border: none;
+            color: white;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #007bff;
+        }
+        
+        .subject-buttons button {
+            font-size: 16px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        
+        #badges span {
+            display: inline-block;
+            background: rgb(0, 255, 4);
+            padding: 6px 10px;
+            margin: 5px;
+            border-radius: 20px;
+        }
+        /* Refresh button style */
+        
+        button.refresh {
+            background: #ef4444;
+        }
+        
+        button.refresh:hover {
+            background: #b91c1c;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOGIN PAGE -->
+    <div class="login-container" id="loginPage">
+        <h1>🎮 CODE CRAFT</h1>
+        <div class="card">
+            <h2>Student Login</h2>
+            <input type="text" id="username" placeholder="Enter your name">
+            <button onclick="login()">Login</button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="container" id="dashboard" style="display:none;">
+        <h1>🎮 CODE CRAFT</h1>
+
+        <!-- Profile -->
+        <div class="card">
+            <h2>Student Profile</h2>
+            <p>Name: <b id="studentName"></b></p>
+            <p>XP: <span id="xp">0</span></p>
+            <p>Level: <span id="level">1</span></p>
+            <div id="badges"></div>
+            <button onclick="logout()">Logout</button>
+            <button class="refresh" onclick="refreshApp()">🔄 Refresh </button>
+        </div>
+
+        <!-- Challenge -->
+        <div class="card">
+            <h2>🧩 Choose a Subject</h2>
+            <div class="subject-buttons">
+                <button onclick="loadQuestion('java')">☕ Java</button>
+                <button onclick="loadQuestion('python')">🐍 Python</button>
+                <button onclick="loadQuestion('dsa')">📊 DSA</button>
+            </div>
+            <h3 id="subjectTitle"></h3>
+            <p id="challengeText">Select a subject to start</p>
+            <textarea id="codeArea" placeholder="Write your code here..."></textarea>
+            <br>
+            <button onclick="submitCode()">Submit Code</button>
+        </div>
+
+        <!-- Leaderboard -->
+        <div class="card">
+            <h2>🏆 Leaderboard</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>XP</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboardBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        /* ---------------- VARIABLES ---------------- */
+        let xp = 0;
+        let level = 1;
+        let badges = [];
+        let currentSubject = "";
+        let questionIndex = 0;
+        let currentUser = "";
+
+        /* ---------------- QUESTIONS ---------------- */
+        const questions = {
+            java: [
+                "Reverse a string s.",
+                "Swap two numbers a and b.",
+                "Print even numbers from 1 to 10 using for loop.",
+                "Create an array of 5 integers",
+                "Handle exception for division by zero."
+            ],
+            python: [
+                "Write a Python program to find factorial of a number.",
+                "Write a Python program to check prime number.",
+                "Write a Python program to reverse a list.",
+                "Write a Python program using functions.",
+                "Write a Python program to read a file."
+            ],
+            dsa: [
+                "Implement linear search algorithm.",
+                "Implement binary search algorithm.",
+                "Sort an array using bubble sort.",
+                "Implement stack using array.",
+                "Implement queue using array."
+            ]
+        };
+
+        /* ---------------- INBUILT CORRECT ANSWERS ---------------- */
+        const correctAnswers = {
+            java: [
+                `new StringBuilder(s).reverse().toString()`,
+                `int temp = a; a = b; b = temp;`,
+                `for(int i=1;i<=10;i++){if(i%2==0)System.out.println(i);`,
+                `int[] arr = new int[5];`,
+                `try{ int x = a/b; } catch(ArithmeticException e) {}`
+            ],
+            python: [
+                `def factorial(n): return 1 if n==0 else n*factorial(n-1)`,
+                `def is_prime(n): return all(n%i!=0 for i in range(2,n))`,
+                `lst = [1,2,3]; lst.reverse(); print(lst)`,
+                `def my_func(): print("Hello")`,
+                `with open("file.txt") as f: print(f.read())`
+            ],
+            dsa: [
+                `for i in range(5): print(i)`,
+                `def binary_search(arr, target): return arr.index(target) if target in arr else -1`,
+                `arr = [3,2,1]; arr.sort(); print(arr)`,
+                `stack = []; stack.append(1); stack.pop()`,
+                `queue = []; queue.append(1); queue.pop(0)`
+            ]
+        };
+
+        /* ---------------- LOGIN ---------------- */
+        function login() {
+            const name = document.getElementById("username").value.trim();
+            if (!name) {
+                alert("Please enter your name");
+                return;
+            }
+            localStorage.setItem("studentName", name);
+            showDashboard();
+        }
+
+        /* ---------------- DASHBOARD ---------------- */
+        function showDashboard() {
+            document.getElementById("loginPage").style.display = "none";
+            document.getElementById("dashboard").style.display = "block";
+            loadData();
+        }
+
+        function loadData() {
+            const name = localStorage.getItem("studentName");
+            if (!name) {
+                document.getElementById("loginPage").style.display = "block";
+                return;
+            }
+            currentUser = name;
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let user = users.find(u => u.name === currentUser);
+            if (!user) {
+                user = {
+                    name: currentUser,
+                    xp: 0
+                };
+                users.push(user);
+            }
+            xp = user.xp;
+            localStorage.setItem("users", JSON.stringify(users));
+
+            document.getElementById("studentName").innerText = currentUser;
+            document.getElementById("xp").innerText = xp;
+            updateLevel();
+            refreshLeaderboard();
+        }
+
+        /* ---------------- QUESTIONS ---------------- */
+        function loadQuestion(subject) {
+            currentSubject = subject;
+            questionIndex = 0;
+            document.getElementById("subjectTitle").innerText = subject.toUpperCase() + " QUESTIONS";
+            document.getElementById("challengeText").innerText = questions[subject][questionIndex];
+            document.getElementById("codeArea").value = "";
+        }
+
+        /* ---------------- SUBMIT CODE ---------------- */
+        function submitCode() {
+            if (!currentSubject) {
+                alert("Please select a subject first!");
+                return;
+            }
+            const code = document.getElementById("codeArea").value.trim();
+            if (!code) {
+                alert("Write some code first!");
+                return;
+            }
+
+            if (!isCodeCorrect(code, currentSubject)) {
+                alert("❌ Code incorrect. Try again!");
+                return;
+            }
+
+            xp += 20;
+            updateUserXP();
+            document.getElementById("xp").innerText = xp;
+            updateLevel();
+            giveBadges(code);
+            refreshLeaderboard();
+
+            questionIndex++;
+            if (questionIndex < questions[currentSubject].length) {
+                document.getElementById("challengeText").innerText = questions[currentSubject][questionIndex];
+            } else {
+                document.getElementById("challengeText").innerText = "🎉 All questions completed for this subject!";
+                currentSubject = "";
+            }
+            document.getElementById("codeArea").value = "";
+        }
+
+        /* ---------------- VALIDATION ---------------- */
+        function isCodeCorrect(code, subject) {
+            code = code.trim();
+            if (!subject || !correctAnswers[subject]) return false;
+
+            const correctCode = correctAnswers[subject][questionIndex];
+            return code === correctCode; // Exact match
+        }
+
+        /* ---------------- XP & LEVEL ---------------- */
+        function updateUserXP() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            users = users.map(u => u.name === currentUser ? {...u,
+                xp: xp
+            } : u);
+            localStorage.setItem("users", JSON.stringify(users));
+        }
+
+        function updateLevel() {
+            if (xp >= 200) level = 4;
+            else if (xp >= 120) level = 3;
+            else if (xp >= 50) level = 2;
+            else level = 1;
+            document.getElementById("level").innerText = level;
+        }
+
+        /* ---------------- BADGES ---------------- */
+        function giveBadges(code) {
+            if (!badges.includes("Correct Code")) {
+                badges.push("Correct Code");
+                addBadge("🏆 Correct Code");
+            }
+            if (code.length > 50 && !badges.includes("Clean Coder")) {
+                badges.push("Clean Coder");
+                addBadge("✨ Clean Coder");
+            }
+        }
+
+        function addBadge(text) {
+            const span = document.createElement("span");
+            span.innerText = text;
+            document.getElementById("badges").appendChild(span);
+        }
+
+        /* ---------------- LEADERBOARD ---------------- */
+        function refreshLeaderboard() {
+            const users = JSON.parse(localStorage.getItem("users")) || [];
+            const body = document.getElementById("leaderboardBody");
+            body.innerHTML = "";
+
+            if (!users.length) {
+                body.innerHTML = `<tr><td colspan="3">No users yet</td></tr>`;
+                return;
+            }
+
+            users.sort((a, b) => b.xp - a.xp);
+
+            users.forEach((user, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${index+1}</td><td>${user.name}</td><td>${user.xp}</td>`;
+                body.appendChild(row);
+            });
+        }
+
+        /* ---------------- LOGOUT ---------------- */
+        function logout() {
+            localStorage.removeItem("studentName");
+            window.location.reload();
+        }
+
+        /* ---------------- REFRESH APP ---------------- */
+        function refreshApp() {
+            if (confirm("⚠️ This will erase all progress and reset the app. Continue?")) {
+                localStorage.clear();
+                xp = 0;
+                level = 1;
+                badges = [];
+                currentSubject = "";
+                questionIndex = 0;
+                currentUser = "";
+                window.location.reload();
+            }
+        }
+    </script>
+</body>
+
+</html>
